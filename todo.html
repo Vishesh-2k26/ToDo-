@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-do list</title>
+<style>
+  body { font-family:Verdana, sans-serif; background:#f3f6fb; color:#16233b; max-width:480px; margin:40px auto; padding:0 16px; }
+  form, li { display:flex; gap:8px; align-items:center; }
+  input[type=text] { flex:1; padding:10px; }
+  button { background:#1d3fbb; color:#fff; border:0; padding:10px 14px; cursor:pointer; }
+  ul { list-style:none; padding:0; }
+  li { background:#fff; padding:10px; margin-bottom:8px; }
+  li span { flex:1; overflow-wrap:anywhere; }
+  li.done span { text-decoration:line-through; opacity:.6; }
+  body {
+  background: #111 url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><text x='300' y='330' font-family='Arial' font-size='60' font-weight='bold' fill='white' fill-opacity='0.08' text-anchor='middle' transform='rotate(-35 300 300)'>ADG DEVELOPER</text></svg>");
+  color: white;
+}
+li { color: #16233b; }
+h1, #count { background: none; }
+</style>
+</head>
+<body>
+<img src="logo.png" alt="ADG logo" width="80">
+<h1>To-do list</h1>
+<form id="form">
+  <input type="text" id="input" placeholder="New task" aria-label="New task" required>
+  <button>Add</button>
+</form>
+<ul id="list"></ul>
+<p id="count"></p>
+<script>
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+const list = document.getElementById('list');
+const count = document.getElementById('count');
+
+// Load saved tasks, or start with an empty list
+let tasks = [];
+try { tasks = JSON.parse(localStorage.getItem('tasks')) || []; } catch (e) {}
+
+// Save tasks and redraw the list
+function update() {
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+  list.innerHTML = '';
+  tasks.forEach((task, i) => {
+    const li = document.createElement('li');
+    if (task.done) li.className = 'done';
+
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = task.done;
+    box.onchange = () => { task.done = box.checked; update(); };
+
+    const text = document.createElement('span');
+    text.textContent = task.text;
+
+    const del = document.createElement('button');
+    del.textContent = 'Delete';
+    del.onclick = () => { tasks.splice(i, 1); update(); };
+
+    li.append(box, text, del);
+    list.append(li);
+  });
+  count.textContent = tasks.filter(t => !t.done).length + ' tasks left';
+}
+
+form.onsubmit = (e) => {
+  e.preventDefault();               // stop the page reloading
+  const text = input.value.trim();
+  if (text) tasks.push({ text: text, done: false });
+  input.value = '';
+  update();
+};
+
+update();
+</script>
+</body>
+</html>
